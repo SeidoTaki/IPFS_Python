@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from PIL import Image, ImageDraw
 
 NODE_URL = os.getenv("IPFS_NODE_URL", "http://ipfs-node-1:8000").rstrip("/")
-app = FastAPI(title="Mini IPFS Uploader", version="1.0.0")
+app = FastAPI(title="IPFS_Python Uploader", version="1.0.0")
 
 
 def generate_image() -> bytes:

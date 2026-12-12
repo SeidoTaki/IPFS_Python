@@ -1,9 +1,9 @@
 services:
   postgres:
     image: postgres:16
-    container_name: mini-ipfs-postgres
+    container_name: ipfs-python-postgres
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-mini_ipfs}
+      POSTGRES_DB: ${POSTGRES_DB:-ipfs_python}
       POSTGRES_USER: ${POSTGRES_USER:-ipfs_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
     ports:
@@ -12,20 +12,23 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./sql/init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ipfs_user} -d ${POSTGRES_DB:-mini_ipfs}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ipfs_user} -d ${POSTGRES_DB:-ipfs_python}"]
       interval: 3s
       timeout: 3s
       retries: 20
 
+  # The two initial nodes form the base network.
+  # Additional nodes are created dynamically with scripts/add_node.sh.
   ipfs-node-1:
     build:
       context: .
       dockerfile: Dockerfile.node
-    container_name: ipfs-node-1
+    container_name: ipfs-python-node-1
     environment:
       NODE_ID: node-1
-      NODE_URL: http://ipfs-node-1:8000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-ipfs_user}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-mini_ipfs}
+      NODE_URL: http://ipfs-python-node-1:8000
+      IPFS_PEER: http://ipfs-python-node-2:8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ipfs_user}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-ipfs_python}
       CHUNK_SIZE: ${CHUNK_SIZE:-1048576}
     ports:
       - "8000:8000"
@@ -37,11 +40,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.node
-    container_name: ipfs-node-2
+    container_name: ipfs-python-node-2
     environment:
       NODE_ID: node-2
-      NODE_URL: http://ipfs-node-2:8000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-ipfs_user}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-mini_ipfs}
+      NODE_URL: http://ipfs-python-node-2:8000
+      IPFS_PEER: http://ipfs-python-node-1:8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ipfs_user}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-ipfs_python}
       CHUNK_SIZE: ${CHUNK_SIZE:-1048576}
     ports:
       - "8002:8000"
@@ -53,9 +57,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.uploader
-    container_name: mini-ipfs-uploader
+    container_name: ipfs-python-uploader
     environment:
-      IPFS_NODE_URL: http://ipfs-node-1:8000
+      IPFS_NODE_URL: http://ipfs-python-node-1:8000
     ports:
       - "8001:8001"
     depends_on:

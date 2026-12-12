@@ -7,7 +7,7 @@ import httpx
 
 NODE_1 = "http://localhost:8000"
 NODE_2 = "http://localhost:8002"
-CONTAINER_1 = "ipfs-node-1"
+CONTAINER_1 = "ipfs-python-node-1"
 
 
 def wait_for_node(url: str, timeout: int = 30):

@@ -1,20 +1,14 @@
--- Run once when the PostgreSQL database is created.
-CREATE TABLE IF NOT EXISTS nodes (
-    node_id TEXT PRIMARY KEY,
-    base_url TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- Blocks and manifests are stored separately for each node.
+-- PostgreSQL stores file content for each node.
+-- Node addresses are intentionally NOT stored in this database.
 CREATE TABLE IF NOT EXISTS blocks (
-    node_id TEXT NOT NULL REFERENCES nodes(node_id) ON DELETE CASCADE,
+    node_id TEXT NOT NULL,
     cid TEXT NOT NULL,
     data BYTEA NOT NULL,
     PRIMARY KEY (node_id, cid)
 );
 
 CREATE TABLE IF NOT EXISTS manifests (
-    node_id TEXT NOT NULL REFERENCES nodes(node_id) ON DELETE CASCADE,
+    node_id TEXT NOT NULL,
     cid TEXT NOT NULL,
     content JSONB NOT NULL,
     PRIMARY KEY (node_id, cid)
